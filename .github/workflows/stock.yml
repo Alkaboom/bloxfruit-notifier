@@ -9,32 +9,9 @@ jobs:
   check-stock:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Check Normal stock and notify Telegram
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          python -m pip install beautifulsoup4 >/dev/null
-          python - <<'PY
-          import os, re, urllib.request, urllib.parse
-          from bs4 import BeautifulSoup
-          req = urllib.request.Request('https://fruityblox.com/stock', headers={'User-Agent':'Mozilla/5.0'})
-          page = urllib.request.urlopen(req, timeout=30).read().decode('utf-8', 'ignore')
-          soup = BeautifulSoup(page, 'html.parser')
-          watched = {'Dough','Portal','Lightning','Gravity','T-Rex','Venom','Gas'}
-          normal = soup.find(lambda t: t.name in ('h2','h3') and t.get_text(' ', strip=True).lower() == 'normal')
-          found = []
-          if normal:
-              for a in normal.parent.select('a[href*="/items/"]'):
-                  text = a.get_text(' ', strip=True)
-                  if any(re.search(r'\b' + re.escape(f) + r'\b', text, re.I) for f in watched):
-                      found.append(text)
-          if not found:
-              print('No watched fruit in Normal stock.')
-              raise SystemExit(0)
-          message = 'Blox Fruits Normal stock alert!\n\n' + '\n'.join(sorted(set(found))) + '\n\nhttps://fruityblox.com/stock'
-          data = urllib.parse.urlencode({'chat_id': os.environ['TELEGRAM_CHAT_ID'], 'text': message}).encode()
-          endpoint = 'https://api.telegram.org/bot' + os.environ['TELEGRAM_BOT_TOKEN'] + '/sendMessage'
-          urllib.request.urlopen(urllib.request.Request(endpoint, data=data), timeout=30).read()
-          print(message)
-          PY
+        run: python check_stock.py
