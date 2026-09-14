@@ -4,7 +4,7 @@ import urllib.parse
 import urllib.request
 
 WATCHED = ("Dough", "Portal", "Lightning", "Gravity", "T-Rex", "Venom", "Gas")
-url = "https://fruityblox.com/stock"
+url = "https://r.jina.ai/http://fruityblox.com/stock"
 request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
 html = urllib.request.urlopen(request, timeout=30).read().decode("utf-8", "ignore")
 normal = re.search(r"Normal(.*?)(?:Mirage|</main>)", html, re.I | re.S)
