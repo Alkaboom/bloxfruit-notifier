@@ -14,7 +14,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python - <<'PY'
+          python -m pip install beautifulsoup4 >/dev/null
+          python - <<'PY
           import os, re, urllib.request, urllib.parse
           from bs4 import BeautifulSoup
           req = urllib.request.Request('https://fruityblox.com/stock', headers={'User-Agent':'Mozilla/5.0'})
